@@ -2,6 +2,7 @@ package es.educastur.adriancr37.chinookspring.app;
 
 import es.educastur.adriancr37.chinookspring.modelo.*;
 import es.educastur.adriancr37.chinookspring.repositorio.*;
+import es.educastur.adriancr37.chinookspring.operaciones.*;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
@@ -20,10 +21,18 @@ public class MenuConsola implements CommandLineRunner {
 
     private final Scanner sc = new Scanner(System.in);
 
+    private final GestorPlaylists gestorPlaylists;
+    private final ConsultasArtistas consultasArtistas;
+
     private final GeneroRepository generoRepository;
+    private final ArtistaRepository artistaRepository;
+    private final AlbumRepository albumRepository;
+    private final PistaRepository pistaRepository;
+    private final PlaylistRepository playlistRepository;
 
     @Override
     public void run(String... args) {
+        pruebaAtomicidad();
         int opcion;
         do {
             mostrarMenu();
@@ -70,11 +79,6 @@ public class MenuConsola implements CommandLineRunner {
         System.out.println(" 0. Salir");
         System.out.println("===========================");
     }
-
-    private final ArtistaRepository artistaRepository;
-    private final AlbumRepository albumRepository;
-    private final PistaRepository pistaRepository;
-    private final PlaylistRepository playlistRepository;
 
     // ---------- Opciones ----------
 
@@ -202,7 +206,29 @@ public class MenuConsola implements CommandLineRunner {
         System.out.println("Álbum borrado.");
     }
 
-    /* ---------- Pruebas ----------
+    private void anadirPistaAPlaylist() {
+        int playlistId = leerEntero("Id de la playlist: ");
+        int pistaId = leerEntero("Id de la pista: ");
+        // llama a gestorPlaylists.anadirPista(playlistId, pistaId). Devuelve true si la pista se ha añadido
+        if (gestorPlaylists.anadirPista(playlistId, pistaId)) {
+            // si devuelve true, escribe "Pista añadida a la playlist."
+            System.out.println("Pista añadida a la playlist");
+        } else {
+            // si no, escribe "La pista ya estaba en la playlist."
+            System.out.println("La pista ya estaba en la playlist");
+        }
+    }
+
+    private void titulosDeAlbumes() {
+        int artistaId = leerEntero("Id del artista: ");
+        for (String titulo : consultasArtistas.titulosDeAlbumes(artistaId)) {
+            System.out.println(titulo);
+        }
+        // TODO: llama a consultasArtistas.titulosDeAlbumes(artistaId), que devuelve una List<String>,
+        //       e imprime cada título con un for
+    }
+
+    /* ---------- Pruebas, comentadas en lugar de borrarlas ----------
 
     // TEMPORAL: para llamarlo, escribe pruebaEntidades(); como primera línea de run()
     private void pruebaEntidades() {
@@ -276,6 +302,17 @@ public class MenuConsola implements CommandLineRunner {
         // DELETE
         generoRepository.deleteById(nuevo.getId());
         System.out.println("Géneros en total: " + generoRepository.count());
+    }
+
+
+    private void pruebaAtomicidad() {
+        try {
+            // la pista 999999 no existe
+            gestorPlaylists.crearConPistas("Lista de prueba", List.of(1, 2, 999999));
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+        contarPistasPorPlaylist();      // la opción 11 del menú
     }
 
      */
