@@ -9,6 +9,8 @@ import org.springframework.stereotype.Component;
 
 import java.util.Scanner;
 import java.util.Optional;
+import java.util.List;
+import java.math.BigDecimal;
 
 // CommandLineRunner: Spring llama a run() cuando termina de arrancar.
 // @Component: Spring crea un objeto de esta clase y lo gestiona (un "bean").
@@ -22,7 +24,6 @@ public class MenuConsola implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        pruebaCrud();
         int opcion;
         do {
             mostrarMenu();
@@ -30,6 +31,16 @@ public class MenuConsola implements CommandLineRunner {
             try {
                 switch (opcion) {
                     case 1 -> listarGeneros();
+                    case 2 -> contarPistasPorGenero();
+                    case 3 -> buscarArtistas();
+                    case 4 -> artistasMasVendidos();
+                    case 5 -> albumesDeArtista();
+                    case 6 -> pistasDeGenero();
+                    case 7 -> pistasDeAlbum();
+                    case 8 -> insertarAlbum();
+                    case 9 -> cambiarTituloAlbum();
+                    case 10 -> borrarAlbum();
+                    case 11 -> contarPistasPorPlaylist();
                     case 0 -> System.out.println("Hasta pronto.");
                     default -> System.out.println("Esa opción no existe.");
                 }
@@ -64,6 +75,132 @@ public class MenuConsola implements CommandLineRunner {
     private final AlbumRepository albumRepository;
     private final PistaRepository pistaRepository;
     private final PlaylistRepository playlistRepository;
+
+    // ---------- Opciones ----------
+
+    private void listarGeneros() {
+        for (Genero genero : generoRepository.findAllByOrderByNombre()) {
+            System.out.println(genero);
+        }
+    }
+
+    private void contarPistasPorGenero() {
+        // Cada fila es un Object[] {nombre, número de pistas}
+        for (Object[] fila : generoRepository.contarPistas()) {
+            String nombre = (String) fila[0];
+            Long pistas = (Long) fila[1];
+            System.out.println(nombre + ": " + pistas);
+        }
+    }
+
+    private void buscarArtistas() {
+        String texto = leerTexto("Texto a buscar: ");
+        List<Artista> artistas = artistaRepository.findByNombreContainingIgnoreCaseOrderByNombre(texto);
+        if (artistas.isEmpty()) {
+            System.out.println("Ningun artista contiene \"" + texto + "\".");
+        }
+        for (Artista artista : artistas) {
+            System.out.println(artista);
+        }
+    }
+
+    private void artistasMasVendidos() {
+        int n = leerEntero("¿Cuantos artistas quieres ver? ");
+        // La consulta es nativa: SUM puede llegar como BigDecimal o Long, por eso se lee como Number
+        for (Object[] fila : artistaRepository.masVendidos(n)) {
+            System.out.println(fila[0] + ": " + ((Number) fila[1]).longValue() + " unidades");
+        }
+    }
+
+    private void albumesDeArtista() {
+        int artistaId = leerEntero("Id del artista: ");
+        List<Album> albumes = albumRepository.findByArtistaIdOrderByTitulo(artistaId);
+        if (albumes.isEmpty()) {
+            System.out.println("Ese artista no tiene álbumes.");
+        }
+        for (Album album : albumes) {
+            System.out.println(album.getId() + " - " + album.getTitulo());
+        }
+    }
+
+    private void pistasDeGenero() {
+        int generoId = leerEntero("Id del género: ");
+        System.out.println(pistaRepository.countByGeneroId(generoId) + " pistas. Importe total: "
+                + pistaRepository.sumarPrecios(generoId).orElse(BigDecimal.ZERO) + " €. Las 20 primeras:");
+        for (Pista pista : pistaRepository.findTop20ByGeneroIdOrderByNombre(generoId)) {
+            mostrarPista(pista);
+        }
+    }
+
+    private void pistasDeAlbum() {
+        int albumId = leerEntero("Id del álbum: ");
+        List<Pista> pistas = pistaRepository.findByAlbumIdOrderById(albumId);
+        if (pistas.isEmpty()) {
+            System.out.println("Ese álbum no tiene pistas.");
+        }
+        for (Pista pista : pistas) {
+            mostrarPista(pista);
+        }
+    }
+
+    private void contarPistasPorPlaylist() {
+        // Cada fila: {id, nombre número de pistas}
+        for (Object[] fila : playlistRepository.contarPistas()) {
+            System.out.println(fila[0] + " - " + fila[1] + ": " + fila[2] + " pistas");
+        }
+    }
+
+    private void mostrarPista(Pista pista) {
+        System.out.println(pista.getNombre() + " | " + pista.getDuracion() + " | " + pista.getPrecioUnitario() + " €");
+    }
+
+    private void insertarAlbum() {
+        String titulo = leerTexto("Título del álbum: ");
+        int artistaId = leerEntero("Id del artista: ");
+        // busca el artista con artistaRepository.findById(...). Devuelve un Optional<Artista>
+        Optional<Artista> artista = artistaRepository.findById(artistaId);
+        // si la caja está vacía (isEmpty()), lanza
+        if (artista.isEmpty()) {
+            throw new IllegalArgumentException("No existe el artista " + artistaId);
+        }
+        // guarda un álbum nuevo: albumRepository.save(new Album(null, titulo, artista.get())).
+        //         get() saca el artista de la caja. save devuelve el álbum con su id ya asignado: guárdalo
+        Album album = albumRepository.save(new Album(null, titulo, artista.get()));
+        System.out.println("Álbum guardado con el id " + album.getId() + ".");
+    }
+
+    private void cambiarTituloAlbum() {
+        int albumId = leerEntero("Id del álbum: ");
+        String titulo = leerTexto("Nuevo título: ");
+        // busca el álbum con albumRepository.findById(...). Devuelve un Optional<Album>
+        Optional<Album> encontrado = albumRepository.findById(albumId);
+        // si la caja está vacía, lanza IllegalArgumentException("No existe el álbum " + albumId)
+        if (encontrado.isEmpty()) {
+            throw new IllegalArgumentException("No existe el álbum " + albumId);
+        }
+        // saca el álbum con get() y cambia su título con setTitulo(...)
+        Album album = encontrado.get();
+        album.setTitulo(titulo);
+        // guárdalo con albumRepository.save(...). Como ya tiene id, será un UPDATE
+        albumRepository.save(album);
+        System.out.println("Álbum actualizado.");
+    }
+
+    private void borrarAlbum() {
+        int albumId = leerEntero("Id del álbum que quieres borrar: ");
+        // si NO existe un álbum con ese id (albumRepository.existsById(...)),
+        //         lanza IllegalArgumentException("No existe el álbum " + albumId)
+        // bórralo con albumRepository.deleteById(...)
+        if(!albumRepository.existsById(albumId)) {
+            throw new IllegalArgumentException("No existe el álbum " + albumId);
+        }
+        // Si tiene pistas, la clave foránea impediría borrarlo: lo comprobamos antes
+        if (pistaRepository.countByAlbumId(albumId) > 0) {
+            throw new IllegalArgumentException("El álbumtiene pistas y no se puede borrar.");
+        }
+        albumRepository.deleteById(albumId);
+        System.out.println("Álbum borrado.");
+    }
 
     /* ---------- Pruebas ----------
 
@@ -101,8 +238,6 @@ public class MenuConsola implements CommandLineRunner {
         System.out.println("Artista: " + artista.getNombre());
         System.out.println("Álbumes: " + artista.getAlbumes().size());
     }
-
-     */
 
     private void pruebaCrud() {
         System.out.println("--- Paso 4: CRUD ---");
@@ -143,13 +278,7 @@ public class MenuConsola implements CommandLineRunner {
         System.out.println("Géneros en total: " + generoRepository.count());
     }
 
-    // ---------- Opciones ----------
-
-    private void listarGeneros() {
-        for (Genero genero : generoRepository.findAll()) {
-            System.out.println(genero);
-        }
-    }
+     */
 
     // ---------- Utilidades ----------
 
