@@ -8,6 +8,7 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
 import java.util.Scanner;
+import java.util.Optional;
 
 // CommandLineRunner: Spring llama a run() cuando termina de arrancar.
 // @Component: Spring crea un objeto de esta clase y lo gestiona (un "bean").
@@ -21,7 +22,7 @@ public class MenuConsola implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        pruebaLazy();
+        pruebaCrud();
         int opcion;
         do {
             mostrarMenu();
@@ -94,12 +95,52 @@ public class MenuConsola implements CommandLineRunner {
 
         System.out.println(artista);
     }
-     */
 
     private void pruebaLazy() {
         Artista artista = artistaRepository.findById(1).get();
         System.out.println("Artista: " + artista.getNombre());
         System.out.println("Álbumes: " + artista.getAlbumes().size());
+    }
+
+     */
+
+    private void pruebaCrud() {
+        System.out.println("--- Paso 4: CRUD ---");
+
+        // INSERT: save() con un objeto sin id. Devuelve el objeto con el id ya asignado
+        Genero nuevo = generoRepository.save(new Genero(null, "Género de prueba"));
+        System.out.println("Insertado: " + nuevo);
+
+        // UPDATE: save() con un objeto que ya tiene id
+        nuevo.setNombre("Género cambiado");
+        generoRepository.save(nuevo);
+
+        // SELECT por id: devuelve un Optional, porque el id podría no existir.
+        // isPresent(): ¿hay algo en la caja?   get(): saca el contenido
+        Optional<Genero> leido = generoRepository.findById(nuevo.getId());
+        if (leido.isPresent()) {
+            System.out.println("Leído: " + leido.get());
+        }
+
+        // orElse(null): el contenido, o null si la caja está vacía
+        Genero inexistente = generoRepository.findById(9999).orElse(null);
+        if (inexistente == null) {
+            System.out.println("Género 9999: no existe");
+        }
+
+        // isEmpty(): ¿está vacía la caja? Entonces lanzamos nosotros el error
+        Optional<Genero> otro = generoRepository.findById(9999);
+        try {
+            if (otro.isEmpty()) {
+                throw new IllegalArgumentException("No existe el género 9999");
+            }
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error controlado: " + e.getMessage());
+        }
+
+        // DELETE
+        generoRepository.deleteById(nuevo.getId());
+        System.out.println("Géneros en total: " + generoRepository.count());
     }
 
     // ---------- Opciones ----------
