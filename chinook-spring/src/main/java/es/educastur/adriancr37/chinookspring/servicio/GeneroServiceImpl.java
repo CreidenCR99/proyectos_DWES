@@ -1,22 +1,34 @@
 package es.educastur.adriancr37.chinookspring.servicio;
 
+import es.educastur.adriancr37.chinookspring.dto.GeneroResumen;
 import es.educastur.adriancr37.chinookspring.modelo.Genero;
 import es.educastur.adriancr37.chinookspring.repositorio.GeneroRepository;
+import es.educastur.adriancr37.chinookspring.repositorio.PistaRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
 public class GeneroServiceImpl implements GeneroService {
 
     private final GeneroRepository generoRepository;
+    private final PistaRepository pistaRepository;
 
-    public GeneroServiceImpl(GeneroRepository generoRepository) {
+    public GeneroServiceImpl(GeneroRepository generoRepository, PistaRepository pistaRepository) {
         this.generoRepository = generoRepository;
+        this.pistaRepository = pistaRepository;
     }
 
     @Override
-    public List<Genero> listar() {
-        return generoRepository.findAllByOrderByNombre();
+    @Transactional(readOnly = true)
+    public List<GeneroResumen> listar() {
+        List<GeneroResumen> resultado = new ArrayList<>();
+        for (Genero genero : generoRepository.findAllByOrderByNombre()) {
+            long numero = pistaRepository.countByGeneroId(genero.getId());
+            resultado.add(new GeneroResumen(genero.getId(), genero.getNombre(), numero));
+        }
+        return resultado;
     }
 }

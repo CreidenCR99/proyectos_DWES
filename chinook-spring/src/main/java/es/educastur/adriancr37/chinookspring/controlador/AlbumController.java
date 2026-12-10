@@ -1,9 +1,8 @@
 package es.educastur.adriancr37.chinookspring.controlador;
 
-import es.educastur.adriancr37.chinookspring.modelo.Album;
-import es.educastur.adriancr37.chinookspring.modelo.Pista;
-import es.educastur.adriancr37.chinookspring.repositorio.AlbumRepository;
-import es.educastur.adriancr37.chinookspring.repositorio.PistaRepository;
+import es.educastur.adriancr37.chinookspring.dto.AlbumDetalle;
+import es.educastur.adriancr37.chinookspring.dto.PistaResumen;
+import es.educastur.adriancr37.chinookspring.servicio.AlbumService;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -16,28 +15,25 @@ import java.util.Optional;
 @RequestMapping("/albumes")
 public class AlbumController {
 
-    private final AlbumRepository albumRepository;
-    private final PistaRepository pistaRepository;
+    private final AlbumService albumService;
 
-    public AlbumController(AlbumRepository albumRepository, PistaRepository pistaRepository) {
-        this.albumRepository = albumRepository;
-        this.pistaRepository = pistaRepository;
+    public AlbumController(AlbumService albumService) {
+        this.albumService = albumService;
     }
 
     // GET /albumes/{id}   Versión provisional, con los repositorios
     @GetMapping("/{id}")
     @ResponseBody
     public String ficha(@PathVariable Integer id) {
-        Optional<Album> album = albumRepository.findById(id);
-        if (album.isEmpty()) {
-            return "<h1>No existe el álbum " + id + "</h1>";
-        }
+        AlbumDetalle album = albumService.buscarPorId(id);
         StringBuilder html = new StringBuilder();
-        html.append("<h1>").append(Html.esc(album.get().getTitulo())).append("</h1>");
+        html.append("<h1>").append(Html.esc(album.titulo())).append("</h1>");
+        html.append("<p>De ").append("<a href=\"/artistas/").append(album.artista().id()).append("\">")
+                        .append(Html.esc(album.artista().nombre())).append("</a></p>");
         html.append("<ol>");
-        for (Pista pista : pistaRepository.findByAlbumIdOrderById(id)) {
-            html.append("<li>").append(Html.esc(pista.getNombre()))
-                    .append(" (").append(Html.esc(pista.getDuracion())).append(")</li>");
+        for (PistaResumen pista : album.pistas()) {
+            html.append("<li>").append(Html.esc(pista.nombre()))
+                    .append(" (").append(Html.esc(pista.duracion())).append(")</li>");
         }
         html.append("</ol>");
         return html.toString();

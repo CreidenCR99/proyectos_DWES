@@ -1,6 +1,6 @@
 package es.educastur.adriancr37.chinookspring.controlador;
 
-import es.educastur.adriancr37.chinookspring.modelo.Genero;
+import es.educastur.adriancr37.chinookspring.dto.GeneroResumen;
 import es.educastur.adriancr37.chinookspring.servicio.GeneroService;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,8 +23,9 @@ public class GeneroController {
     public String listar() {
         StringBuilder html = new StringBuilder();
         html.append("<h1>Géneros</h1><ul>");
-        for (Genero genero : generoService.listar()) {
-            html.append("<li>").append(Html.esc(genero.getNombre())).append("</li>");
+        for (GeneroResumen genero : generoService.listar()) {
+            html.append("<li>").append(Html.esc(genero.nombre()))
+                    .append(" (").append(genero.numeroPistas()).append(" pistas)</li>");
         }
         html.append("</ul>");
         return html.toString();
