@@ -37,7 +37,7 @@ public class AlbumController {
         html.append("<ol>");
         for (Pista pista : pistaRepository.findByAlbumIdOrderById(id)) {
             html.append("<li>").append(Html.esc(pista.getNombre()))
-                    .append(" (").append(pista.getDuracion()).append(")</li>");
+                    .append(" (").append(Html.esc(pista.getDuracion())).append(")</li>");
         }
         html.append("</ol>");
         return html.toString();
