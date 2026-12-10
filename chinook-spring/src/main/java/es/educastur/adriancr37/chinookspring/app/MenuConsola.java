@@ -15,7 +15,6 @@ import java.math.BigDecimal;
 
 // CommandLineRunner: Spring llama a run() cuando termina de arrancar.
 // @Component: Spring crea un objeto de esta clase y lo gestiona (un "bean").
-@Component
 @RequiredArgsConstructor
 public class MenuConsola implements CommandLineRunner {
 
@@ -32,7 +31,6 @@ public class MenuConsola implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        pruebaAtomicidad();
         int opcion;
         do {
             mostrarMenu();
@@ -221,11 +219,12 @@ public class MenuConsola implements CommandLineRunner {
 
     private void titulosDeAlbumes() {
         int artistaId = leerEntero("Id del artista: ");
+        // llama a consultasArtistas.titulosDeAlbumes(artistaId), que devuelve una List<String>,
+        //       e imprime cada título con un for
         for (String titulo : consultasArtistas.titulosDeAlbumes(artistaId)) {
             System.out.println(titulo);
         }
-        // TODO: llama a consultasArtistas.titulosDeAlbumes(artistaId), que devuelve una List<String>,
-        //       e imprime cada título con un for
+
     }
 
     /* ---------- Pruebas, comentadas en lugar de borrarlas ----------
