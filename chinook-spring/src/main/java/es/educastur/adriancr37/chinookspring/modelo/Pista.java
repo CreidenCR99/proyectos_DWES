@@ -8,6 +8,9 @@ import lombok.ToString;
 
 import java.math.BigDecimal;
 
+/**
+ * Entidad JPA que representa una pista de audio.
+ */
 @Entity
 @Table(name = "Track")
 @Getter
@@ -41,6 +44,11 @@ public class Pista {
     @JoinColumn(name = "AlbumId")
     private Album album;
 
+    /**
+     * Formatea la duración de la pista en minutos y segundos ({@code m:ss}).
+     *
+     * @return duración formateada
+     */
     // Un método normal en una entidad: no es una columna, solo da la duración como m:ss
     public String getDuracion() {
         int segundos = milisegundos / 1000;

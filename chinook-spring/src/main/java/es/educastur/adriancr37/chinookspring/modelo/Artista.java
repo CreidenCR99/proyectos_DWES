@@ -9,6 +9,9 @@ import lombok.ToString;
 import java.util.HashSet;
 import java.util.Set;
 
+/**
+ * Entidad JPA que representa un artista de la tienda Chinook.
+ */
 @Entity
 @Table(name = "Artist")
 @Getter

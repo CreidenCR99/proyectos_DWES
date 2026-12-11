@@ -15,6 +15,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Implementación de {@link ArtistaService} apoyada en los repositorios JPA.
+ */
 @Service
 public class ArtistaServiceImpl implements ArtistaService {
 
@@ -22,6 +25,13 @@ public class ArtistaServiceImpl implements ArtistaService {
     private final AlbumRepository albumRepository;
     private final PistaRepository pistaRepository;
 
+    /**
+     * Crea el servicio con los repositorios de artistas, álbumes y pistas.
+     *
+     * @param artistaRepository repositorio de artistas
+     * @param albumRepository   repositorio de álbumes
+     * @param pistaRepository   repositorio de pistas
+     */
     public ArtistaServiceImpl(ArtistaRepository artistaRepository, AlbumRepository albumRepository, PistaRepository pistaRepository) {
         this.artistaRepository = artistaRepository;
         this.albumRepository = albumRepository;

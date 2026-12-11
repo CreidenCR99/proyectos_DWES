@@ -15,12 +15,21 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Implementación de {@link GeneroService} apoyada en los repositorios JPA.
+ */
 @Service
 public class GeneroServiceImpl implements GeneroService {
 
     private final GeneroRepository generoRepository;
     private final PistaRepository pistaRepository;
 
+    /**
+     * Crea el servicio con los repositorios de géneros y pistas.
+     *
+     * @param generoRepository repositorio de géneros
+     * @param pistaRepository  repositorio de pistas
+     */
     public GeneroServiceImpl(GeneroRepository generoRepository, PistaRepository pistaRepository) {
         this.generoRepository = generoRepository;
         this.pistaRepository = pistaRepository;

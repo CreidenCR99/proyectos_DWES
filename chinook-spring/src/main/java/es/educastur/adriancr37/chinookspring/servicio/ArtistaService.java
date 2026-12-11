@@ -5,6 +5,9 @@ import es.educastur.adriancr37.chinookspring.dto.ArtistaResumen;
 
 import java.util.List;
 
+/**
+ * Consultas sobre los artistas de Chinook.
+ */
 public interface ArtistaService {
 
     /**

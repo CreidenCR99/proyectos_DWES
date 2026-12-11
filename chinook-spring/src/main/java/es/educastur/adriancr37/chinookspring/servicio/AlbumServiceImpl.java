@@ -13,12 +13,21 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Implementación de {@link AlbumService} apoyada en los repositorios JPA.
+ */
 @Service
 public class AlbumServiceImpl implements AlbumService {
 
     private final AlbumRepository albumRepository;
     private final PistaRepository pistaRepository;
 
+    /**
+     * Crea el servicio con los repositorios de álbumes y pistas.
+     *
+     * @param albumRepository repositorio de álbumes
+     * @param pistaRepository repositorio de pistas
+     */
     public AlbumServiceImpl(AlbumRepository albumRepository, PistaRepository pistaRepository) {
         this.albumRepository = albumRepository;
         this.pistaRepository = pistaRepository;

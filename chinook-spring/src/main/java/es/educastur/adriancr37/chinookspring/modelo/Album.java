@@ -7,6 +7,9 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 
+/**
+ * Entidad JPA que representa un álbum de la tienda Chinook.
+ */
 @Entity
 @Table(name = "Album")
 @Getter

@@ -7,6 +7,9 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 
+/**
+ * Entidad JPA que representa un género musical.
+ */
 @Entity
 @Table(name = "Genre")
 @Getter

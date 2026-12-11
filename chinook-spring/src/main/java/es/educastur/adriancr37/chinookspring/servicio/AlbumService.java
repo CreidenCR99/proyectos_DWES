@@ -10,6 +10,12 @@ import java.util.List;
  */
 public interface AlbumService {
 
+    /**
+     * Busca los álbumes cuyo título contiene un texto, sin distinguir mayúsculas.
+     *
+     * @param texto parte del título que se busca
+     * @return los álbumes encontrados, ordenados por título; lista vacía si no hay ninguno
+     */
     List<AlbumResumen> buscarPorTitulo(String texto);
 
     /**

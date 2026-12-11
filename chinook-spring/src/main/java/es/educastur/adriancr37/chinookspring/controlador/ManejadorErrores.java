@@ -16,14 +16,26 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 @ControllerAdvice
 public class ManejadorErrores {
 
+    /**
+     * Responde con una página 404 cuando no se encuentra el recurso solicitado.
+     *
+     * @param ex excepción lanzada por el servicio
+     * @return HTML de error 404
+     */
     // El servicio no encontró lo que se pedía: 404 Not Found
     @ExceptionHandler(NoEncontradoException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
     @ResponseBody
     public String noEncontrado(NoEncontradoException ex) {
-        return "<h1>No encontrado</h1><p>" + Html.esc(ex.getMessage()) + "</p>";
+        return Html.pagina("No encontrado", "<p>" + Html.esc(ex.getMessage()) + "</p>");
     }
 
+    /**
+     * Responde con una página 400 cuando un parámetro de la URL no tiene el tipo esperado.
+     *
+     * @param ex excepción de conversión de tipo de Spring MVC
+     * @return HTML de error 400
+     */
     // Un dato de la URL no tiene el tipo esperado (por ejemplo, /artistas/abc): 400 Bad Request
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)

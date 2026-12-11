@@ -4,15 +4,28 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 
+/**
+ * Controlador de pruebas iniciales en Spring MVC.
+ */
 @Controller
 public class HolaController {
 
+    /**
+     * Devuelve un saludo en texto plano.
+     *
+     * @return mensaje de saludo
+     */
     @GetMapping("/hola")
     @ResponseBody
     public String hola() {
         return "¡Hola desde Spring!";
     }
 
+    /**
+     * Devuelve un saludo sencillo en formato HTML.
+     *
+     * @return fragmento HTML de bienvenida
+     */
     @GetMapping("/hola-html")
     @ResponseBody
     public String holaHtml() {

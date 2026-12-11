@@ -12,12 +12,22 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Operaciones de consulta sobre artistas que requieren transacción abierta.
+ */
 @Component
 @RequiredArgsConstructor
 public class ConsultasArtistas {
 
     private final ArtistaRepository artistaRepository;
 
+    /**
+     * Devuelve los títulos de los álbumes de un artista ordenados alfabéticamente.
+     *
+     * @param artistaId identificador del artista
+     * @return lista ordenada de títulos de álbumes
+     * @throws IllegalArgumentException si no existe ningún artista con ese id
+     */
     // Caso 2: recorrer una colección LAZY. Con la transacción abierta, getAlbumes() puede cargar los álbumes.
     // Devolvemos Strings ya calculados: no dependen de que la sesión siga abierta.
     @Transactional(readOnly = true)

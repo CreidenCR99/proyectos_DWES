@@ -13,6 +13,9 @@ import java.util.Optional;
 import java.util.List;
 import java.math.BigDecimal;
 
+/**
+ * Menú interactivo de consola para probar consultas y operaciones CRUD sobre Chinook.
+ */
 // CommandLineRunner: Spring llama a run() cuando termina de arrancar.
 // @Component: Spring crea un objeto de esta clase y lo gestiona (un "bean").
 @RequiredArgsConstructor
@@ -29,6 +32,11 @@ public class MenuConsola implements CommandLineRunner {
     private final PistaRepository pistaRepository;
     private final PlaylistRepository playlistRepository;
 
+    /**
+     * Ejecuta el bucle principal del menú de consola al arrancar la aplicación.
+     *
+     * @param args argumentos de línea de comandos
+     */
     @Override
     public void run(String... args) {
         int opcion;

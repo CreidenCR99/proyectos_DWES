@@ -9,6 +9,9 @@ import lombok.ToString;
 import java.util.HashSet;
 import java.util.Set;
 
+/**
+ * Entidad JPA que representa una lista de reproducción.
+ */
 @Entity
 @Table(name = "Playlist")
 @Getter

@@ -10,48 +10,64 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 
+/**
+ * Controlador web para listar y consultar géneros musicales.
+ */
 @Controller
 @RequestMapping("/generos")
 public class GeneroController {
 
     private final GeneroService generoService;
 
+    /**
+     * Crea el controlador con el servicio de géneros.
+     *
+     * @param generoService servicio de consulta de géneros
+     */
     public GeneroController(GeneroService generoService) {
         this.generoService = generoService;
     }
 
-    // GET /generos
+    /**
+     * Muestra el listado completo de géneros con el número de pistas de cada uno.
+     *
+     * @return página HTML con la lista de géneros
+     */
     @GetMapping
     @ResponseBody
     public String listar() {
-        StringBuilder html = new StringBuilder();
-        html.append("<h1>Géneros</h1><ul>");
+        StringBuilder cuerpo = new StringBuilder();
+        cuerpo.append("<ul>");
         for (GeneroResumen genero : generoService.listar()) {
-            html.append("<li>").append(Html.esc(genero.nombre()))
+            cuerpo.append("<li>").append(Html.esc(genero.nombre()))
                     .append(" (").append(genero.numeroPistas()).append(" pistas)</li>");
         }
-        html.append("</ul>");
-        return html.toString();
+        cuerpo.append("</ul>");
+        return Html.pagina("Géneros", cuerpo.toString());
     }
 
-    // GET /generos/{id}
+    /**
+     * Muestra la ficha de un género con sus primeras 20 pistas por orden alfabético.
+     *
+     * @param id identificador del género
+     * @return página HTML con el detalle del género
+     */
     @GetMapping("/{id}")
     @ResponseBody
     public String ficha(@PathVariable Integer id) {
         GeneroDetalle genero = generoService.buscarPorId(id);
-        StringBuilder html = new StringBuilder();
-        html.append("<h1>").append(Html.esc(genero.nombre())).append("</h1>");
-        html.append("<p>Primeras 20 pistas por orden alfabético:</p><ol>");
+        StringBuilder cuerpo = new StringBuilder();
+        cuerpo.append("<p>Primeras 20 pistas por orden alfabético:</p><ol>");
         for (PistaResumen pista : genero.pistas()) {
-            html.append("<li>").append(Html.esc(pista.nombre()))
+            cuerpo.append("<li>").append(Html.esc(pista.nombre()))
                     .append(" (").append(pista.duracion()).append(")");
             if (pista.albumId() != null) {
-                html.append(" — <a href=\"/albumes/").append(pista.albumId()).append("\">")
+                cuerpo.append(" — <a href=\"/albumes/").append(pista.albumId()).append("\">")
                         .append(Html.esc(pista.album())).append("</a>");
             }
-            html.append("</li>");
+            cuerpo.append("</li>");
         }
-        html.append("</ol>");
-        return html.toString();
+        cuerpo.append("</ol>");
+        return Html.pagina(genero.nombre(), cuerpo.toString());
     }
 }
