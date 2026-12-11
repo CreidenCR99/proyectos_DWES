@@ -65,7 +65,8 @@ public class ArtistaController {
             html.append("<p>").append(artista.albumes().size()).append(" álbumes:</p><ul>");
             for (AlbumResumen album : artista.albumes()) {
                 html.append("<li><a href=\"/albumes/").append(album.id()).append("\">")
-                        .append(Html.esc(album.titulo())).append("</a></li>");
+                        .append(Html.esc(album.titulo())).append("</a> (")
+                        .append(album.numeroPistas()).append(" pistas)</li>");
             }
             html.append("</ul>");
         }

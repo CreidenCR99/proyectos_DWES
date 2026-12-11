@@ -9,4 +9,6 @@ public interface AlbumRepository extends JpaRepository<Album, Integer> {
 
     // "ArtistaId" = el atributo id del atributo artista: a.artista.id
     List<Album> findByArtistaIdOrderByTitulo(Integer artistaId);
+
+    List<Album> findByTituloContainingIgnoreCaseOrderByTitulo(String texto);
 }

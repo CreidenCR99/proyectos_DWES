@@ -26,6 +26,17 @@ public class AlbumServiceImpl implements AlbumService {
 
     @Override
     @Transactional(readOnly = true)
+    public List<AlbumResumen> buscarPorTitulo(String texto) {
+        List<AlbumResumen> resultado = new ArrayList<>();
+        for (Album album : albumRepository.findByTituloContainingIgnoreCaseOrderByTitulo(texto)) {
+            long numeroPistas = pistaRepository.countByAlbumId(album.getId());
+            resultado.add(new AlbumResumen(album.getId(), album.getTitulo(), numeroPistas));
+        }
+        return resultado;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public AlbumDetalle buscarPorId(Integer id) {
         Optional<Album> encontrado = albumRepository.findById(id);
         if (encontrado.isEmpty()) {

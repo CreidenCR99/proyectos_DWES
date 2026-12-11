@@ -7,6 +7,7 @@ import es.educastur.adriancr37.chinookspring.modelo.Album;
 import es.educastur.adriancr37.chinookspring.modelo.Artista;
 import es.educastur.adriancr37.chinookspring.repositorio.AlbumRepository;
 import es.educastur.adriancr37.chinookspring.repositorio.ArtistaRepository;
+import es.educastur.adriancr37.chinookspring.repositorio.PistaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,11 +20,12 @@ public class ArtistaServiceImpl implements ArtistaService {
 
     private final ArtistaRepository artistaRepository;
     private final AlbumRepository albumRepository;
+    private final PistaRepository pistaRepository;
 
-    // Inyeccion por constructor: Spring llama a este constructor y le pasa el repositorio
-    public ArtistaServiceImpl(ArtistaRepository artistaRepository, AlbumRepository albumRepository) {
+    public ArtistaServiceImpl(ArtistaRepository artistaRepository, AlbumRepository albumRepository, PistaRepository pistaRepository) {
         this.artistaRepository = artistaRepository;
         this.albumRepository = albumRepository;
+        this.pistaRepository = pistaRepository;
     }
 
     @Override
@@ -45,7 +47,8 @@ public class ArtistaServiceImpl implements ArtistaService {
         }
         List<AlbumResumen> albumes = new ArrayList<>();
         for (Album album : albumRepository.findByArtistaIdOrderByTitulo(id)) {
-            albumes.add(new AlbumResumen(album.getId(), album.getTitulo()));
+            long numeroPistas = pistaRepository.countByAlbumId(album.getId());
+            albumes.add(new AlbumResumen(album.getId(), album.getTitulo(), numeroPistas));
         }
         return new ArtistaDetalle(artista.get().getId(), artista.get().getNombre(), albumes);
     }
