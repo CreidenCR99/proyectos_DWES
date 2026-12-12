@@ -20,6 +20,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+/**
+ * Pruebas de capa web para {@link ArtistaController} usando {@link MockMvc}.
+ */
 // Prueba del controlador: Spring arranca solo la capa web (sin servidor ni base de datos)
 // y el servicio se sustituye por uno simulado
 @WebMvcTest(ArtistaController.class)
@@ -31,6 +34,11 @@ class ArtistaControllerTest {
     @MockitoBean
     private ArtistaService artistaService;
 
+    /**
+     * Comprueba que la ficha de un artista muestra su nombre y el enlace a sus álbumes.
+     *
+     * @throws Exception si falla la petición simulada
+     */
     @Test
     void fichaMuestraElNombreYLosAlbumes() throws Exception {
         ArtistaDetalle acdc = new ArtistaDetalle(1, "AC/DC", List.of(new AlbumResumen(4, "Let There Be Rock", 8L)));
@@ -42,6 +50,11 @@ class ArtistaControllerTest {
                 .andExpect(content().string(containsString("href=\"/albumes/4\"")));
     }
 
+    /**
+     * Comprueba que pedir la ficha de un artista inexistente devuelve estado 404.
+     *
+     * @throws Exception si falla la petición simulada
+     */
     @Test
     void fichaDeArtistaInexistenteDevuelve404() throws Exception {
         when(artistaService.buscarPorId(9999)).thenThrow(new NoEncontradoException("No existe el artista 9999"));
@@ -51,12 +64,22 @@ class ArtistaControllerTest {
                 .andExpect(content().string(containsString("No existe el artista 9999")));
     }
 
+    /**
+     * Comprueba que un identificador no numérico en la ruta devuelve estado 400.
+     *
+     * @throws Exception si falla la petición simulada
+     */
     @Test
     void idQueNoEsUnNumeroDevuelve400() throws Exception {
         mockMvc.perform(get("/artistas/abc"))
                 .andExpect(status().isBadRequest());
     }
 
+    /**
+     * Comprueba que el buscador escapa caracteres HTML introducidos por el usuario.
+     *
+     * @throws Exception si falla la petición simulada
+     */
     @Test
     void elBuscadorEscapaLoQueEscribeElUsuario() throws Exception {
         when(artistaService.buscarPorNombre("<b>hola")).thenReturn(List.of());
@@ -67,6 +90,11 @@ class ArtistaControllerTest {
                 .andExpect(content().string(containsString("«&lt;b&gt;hola»")));
     }
 
+    /**
+     * Comprueba que los apóstrofos en el nombre del artista se escapan en HTML.
+     *
+     * @throws Exception si falla la petición simulada
+     */
     @Test
     void unNombreConApostrofoSeEscapa() throws Exception {
         ArtistaDetalle guns = new ArtistaDetalle(88, "Guns N' Roses", List.of());
@@ -77,6 +105,11 @@ class ArtistaControllerTest {
                 .andExpect(content().string(containsString("Guns N&#39; Roses")));
     }
 
+    /**
+     * Comprueba que una petición POST sobre una ruta solo GET devuelve estado 405.
+     *
+     * @throws Exception si falla la petición simulada
+     */
     @Test
     void unaRutaPedidaConPostDevuelve405() throws Exception {
         mockMvc.perform(post("/artistas/1"))

@@ -19,6 +19,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.Mockito.when;
 
+/**
+ * Pruebas unitarias de {@link ArtistaServiceImpl} con repositorios simulados mediante Mockito.
+ */
 // Prueba unitaria del servicio: los repositorios son simulados (mocks), no hay base de datos
 @ExtendWith(MockitoExtension.class)
 class ArtistaServiceImplTest {
@@ -36,6 +39,9 @@ class ArtistaServiceImplTest {
     @InjectMocks
     private ArtistaServiceImpl artistaService;
 
+    /**
+     * Comprueba que {@code buscarPorId} devuelve la ficha del artista con sus álbumes.
+     */
     @Test
     void buscarPorIdDevuelveLaFichaConSusAlbumes() {
         // Preparar: lo que devolverán los repositorios simulados
@@ -55,6 +61,9 @@ class ArtistaServiceImplTest {
         assertEquals("Let There Be Rock", ficha.albumes().get(0).titulo());
     }
 
+    /**
+     * Comprueba que {@code buscarPorId} lanza {@link NoEncontradoException} si el artista no existe.
+     */
     @Test
     void buscarPorIdLanzaNoEncontradoSiNoExiste() {
         when(artistaRepository.findById(9999)).thenReturn(Optional.empty());
