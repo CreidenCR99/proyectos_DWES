@@ -1,17 +1,23 @@
 package es.educastur.adriancr37.chinookspring.app;
 
-import es.educastur.adriancr37.chinookspring.modelo.*;
-import es.educastur.adriancr37.chinookspring.repositorio.*;
-import es.educastur.adriancr37.chinookspring.operaciones.*;
-
+import es.educastur.adriancr37.chinookspring.modelo.Album;
+import es.educastur.adriancr37.chinookspring.modelo.Artista;
+import es.educastur.adriancr37.chinookspring.modelo.Genero;
+import es.educastur.adriancr37.chinookspring.modelo.Pista;
+import es.educastur.adriancr37.chinookspring.operaciones.ConsultasArtistas;
+import es.educastur.adriancr37.chinookspring.operaciones.GestorPlaylists;
+import es.educastur.adriancr37.chinookspring.repositorio.AlbumRepository;
+import es.educastur.adriancr37.chinookspring.repositorio.ArtistaRepository;
+import es.educastur.adriancr37.chinookspring.repositorio.GeneroRepository;
+import es.educastur.adriancr37.chinookspring.repositorio.PistaRepository;
+import es.educastur.adriancr37.chinookspring.repositorio.PlaylistRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
-import org.springframework.stereotype.Component;
 
-import java.util.Scanner;
-import java.util.Optional;
-import java.util.List;
 import java.math.BigDecimal;
+import java.util.List;
+import java.util.Optional;
+import java.util.Scanner;
 
 /**
  * Menú interactivo de consola para probar consultas y operaciones CRUD sobre Chinook.

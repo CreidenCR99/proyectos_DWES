@@ -1,8 +1,10 @@
 package es.educastur.adriancr37.chinookspring.servicio;
 
-import es.educastur.adriancr37.chinookspring.dto.*;
+import es.educastur.adriancr37.chinookspring.dto.AlbumDetalle;
+import es.educastur.adriancr37.chinookspring.dto.AlbumResumen;
+import es.educastur.adriancr37.chinookspring.dto.ArtistaResumen;
+import es.educastur.adriancr37.chinookspring.dto.PistaResumen;
 import es.educastur.adriancr37.chinookspring.modelo.Album;
-import es.educastur.adriancr37.chinookspring.modelo.Artista;
 import es.educastur.adriancr37.chinookspring.modelo.Pista;
 import es.educastur.adriancr37.chinookspring.repositorio.AlbumRepository;
 import es.educastur.adriancr37.chinookspring.repositorio.PistaRepository;
